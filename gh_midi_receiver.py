@@ -13,6 +13,10 @@ if "cc_state" not in globals():
     cc_state = {20: 0.0, 21: 0.0, 22: 0.0, 23: 0.0}
 
 
+def _expire_cb(d):
+    ghenv.Component.ExpireSolution(False)
+
+
 def _update_cc(status, controller, val):
     global cc_state
     if (status & 0xF0) == 0xB0 and controller in cc_state:
@@ -21,7 +25,7 @@ def _update_cc(status, controller, val):
             cc_state[controller] = norm
             doc = ghenv.Component.OnPingDocument()
             if doc is not None:
-                doc.ScheduleSolution(1, lambda d: ghenv.Component.ExpireSolution(False))
+                doc.ScheduleSolution(1, gh.Kernel.GH_Document.GH_ScheduleDelegate(_expire_cb))
 
 
 if sys.platform == "win32":
