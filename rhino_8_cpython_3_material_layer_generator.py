@@ -1,5 +1,7 @@
+#! python 3
 # -*- coding: utf-8 -*-
 import os
+import sys
 import clr
 
 clr.AddReference("RhinoCommon")
@@ -9,13 +11,46 @@ import Rhino
 import System
 import System.Drawing as Drawing
 
-# Exact repository path from your workspace
-repo_dir = r"C:\Users\tomas\Dropbox\00_TOMAS\00_PC\01_Work\03_Academic\Arizona\Smarts Cities_Tokyo\vsCode\City-Intelligence"
+
+def resolve_repo_dir():
+    """Resolve the City-Intelligence repository directory on Windows or macOS."""
+    script_file = globals().get("__file__")
+    if script_file:
+        candidate = os.path.dirname(os.path.abspath(script_file))
+        if os.path.isdir(candidate):
+            return candidate
+
+    home = os.path.expanduser("~")
+    candidates = [
+        os.path.join(home, "Projects", "City-Intelligence"),
+        os.path.join(home, "City-Intelligence"),
+        r"C:\Projects\City-Intelligence",
+        os.path.join(
+            home,
+            "Dropbox",
+            "00_TOMAS",
+            "00_PC",
+            "01_Work",
+            "03_Academic",
+            "Arizona",
+            "Smarts Cities_Tokyo",
+            "vsCode",
+            "City-Intelligence",
+        ),
+    ]
+    for path in candidates:
+        if os.path.isdir(path):
+            return path
+    return home
+
+
+repo_dir = resolve_repo_dir()
 output_dir = os.path.join(repo_dir, "assets", "materials")
-if not os.path.exists(output_dir):
-    os.makedirs(output_dir)
+os.makedirs(output_dir, exist_ok=True)
 
 doc = Rhino.RhinoDoc.ActiveDoc
+if doc is None:
+    raise RuntimeError("No active Rhino document found.")
 
 # Physically Based Material Type GUID in Rhino RDK
 pbr_type_id = System.Guid("5a8d7b9b-cdc9-49de-8c16-2ef64fb097ab")
